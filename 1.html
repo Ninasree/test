@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3-Digit Code</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #111733;
+      --text: #eef2ff;
+      --muted: #9aa3b2;
+      --accent: #6ee7b7;
+      --accent-2: #93c5fd;
+      --danger: #fca5a5;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 80% -10%, #1f2a59, transparent), var(--bg);
+      color: var(--text);
+      margin:0; padding:24px; line-height:1.5;
+    }
+    .container{max-width:1000px;margin:0 auto}
+    h1{margin:0 0 8px; font-size: clamp(22px, 3vw, 36px)}
+    .sub{color:var(--muted); margin-bottom:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.06); border-radius:18px; box-shadow: 0 20px 50px rgba(0,0,0,.35);}
+    .row{display:flex; gap:16px; flex-wrap:wrap}
+    .col{flex:1 1 320px}
+    .pad{padding:16px}
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    button, select, input[type="number"], input[type="text"]{
+      background:#0f1530; color:var(--text); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:10px 14px; font-size:16px;
+    }
+    button{cursor:pointer; transition:.2s transform ease, .2s background ease}
+    button:hover{transform:translateY(-1px)}
+    button.primary{background:linear-gradient(180deg, #1d4ed8, #0ea5e9); border:none}
+    button.success{background:linear-gradient(180deg, #059669, #10b981); border:none}
+    button.warn{background:linear-gradient(180deg, #d97706, #f59e0b); border:none}
+    button.ghost{background:transparent; border:1px dashed rgba(255,255,255,.25)}
+    label{font-size:14px; color:var(--muted)}
+    .grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:12px}
+    .tag{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#e5e7eb; background:#0d132b; border:1px solid rgba(255,255,255,.08); padding:6px 10px; border-radius:999px}
+    .log{max-height:280px; overflow:auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#0b1120; border-radius:12px; border:1px solid rgba(255,255,255,.08); padding:12px}
+    .hint{color:var(--muted); font-size:13px}
+    .pill{padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.15)}
+    .muted{color:var(--muted)}
+    .divider{height:1px; background:rgba(255,255,255,.08); margin:12px 0}
+    .kbd{border:1px solid rgba(255,255,255,.2); border-bottom-width:2px; background:#0d142e; border-radius:8px; padding:2px 6px; font-family: ui-monospace, monospace; font-size:12px}
+    .center{display:flex; align-items:center; justify-content:center}
+    .big{font-size:22px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>3-Digit Code</h1>
+    <div class="sub">เล่นทายรหัส 3 หลักแบบ <span class="pill">Bulls & Cows</span> ได้ 2 โหมด: <b>คุณเดา</b> หรือ <b>ให้ AI เดา</b>. เลือกตัวเลือกด้านล่างแล้วเริ่มได้เลย 🚀</div>
+
+    <div class="row">
+      <div class="col card pad">
+        <div class="toolbar" style="justify-content:space-between; gap:12px 8px;">
+          <div class="toolbar" style="gap:8px">
+            <label>โหมด</label>
+            <select id="mode">
+              <option value="play">คุณเดา (ระบบสุ่มรหัส)</option>
+              <option value="ai">AI เดารหัสของคุณ</option>
+            </select>
+          </div>
+          <div class="toolbar" style="gap:8px">
+            <label>กติกา</label>
+            <select id="rule">
+              <option value="unique" selected>ห้ามซ้ำ (123 ✅, 112 ❌)</option>
+              <option value="any">ซ้ำได้ (112 ✅)</option>
+            </select>
+          </div>
+          <div class="toolbar" style="gap:8px">
+            <label>หลัก</label>
+            <select id="digits">
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+          <button id="newGame" class="primary">เริ่มเกมใหม่</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div id="playArea">
+          <!-- dynamic -->
+        </div>
+      </div>
+
+      <div class="col card pad">
+        <div class="grid">
+          <div>
+            <div class="muted">สรุปสถานะ</div>
+            <div id="status" class="big">—</div>
+          </div>
+          <div>
+            <div class="muted">จำนวนครั้ง</div>
+            <div id="tries" class="big">0</div>
+          </div>
+          <div>
+            <div class="muted">ตัวเลือกที่เป็นไปได้ (AI)</div>
+            <div id="cands" class="big">—</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="muted">บันทึก</div>
+        <div id="log" class="log" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px" class="hint">
+      ⚙️ คำอธิบายสั้น ๆ: <b>Bulls</b> = ตัวเลขถูกและตำแหน่งถูก, <b>Cows</b> = ตัวเลขถูกแต่ตำแหน่งผิด.
+    </div>
+  </div>
+
+  <script>
+    const el = id => document.getElementById(id);
+    const modeSel = el('mode');
+    const ruleSel = el('rule');
+    const digitsSel = el('digits');
+    const playArea = el('playArea');
+    const logEl = el('log');
+    const statusEl = el('status');
+    const triesEl = el('tries');
+    const candsEl = el('cands');
+
+    let state = {
+      mode: 'play',
+      rule: 'unique',
+      D: 3,
+      secret: null, // for play
+      tries: 0,
+      solved: false,
+      candidates: [], // for AI mode
+      lastGuess: null
+    };
+
+    function pad(n, D){ return n.toString().padStart(D,'0'); }
+    function genAll(D, unique){
+      const res = [];
+      const digits = ['1','2','3','4','5','6','7','8','9']; // ห้ามใช้ 0
+      function backtrack(prefix){
+        if(prefix.length === D){
+          if(unique && new Set(prefix).size !== prefix.length) return;
+          res.push(prefix.join(''));
+          return;
+        }
+        for(const d of digits){
+          prefix.push(d);
+          backtrack(prefix);
+          prefix.pop();
+        }
+      }
+      backtrack([]);
+      return res;
+    }
+    function score(secret, guess){
+      let bulls=0, cows=0;
+      const D = secret.length;
+      const scount = new Map();
+      const gcount = new Map();
+      for(let i=0;i<D;i++){
+        if(secret[i]===guess[i]) bulls++; else {
+          scount.set(secret[i], (scount.get(secret[i])||0)+1);
+          gcount.set(guess[i], (gcount.get(guess[i])||0)+1);
+        }
+      }
+      for(const [d, gc] of gcount){
+        const sc = scount.get(d)||0;
+        cows += Math.min(gc, sc);
+      }
+      return {bulls, cows};
+    }
+
+    function randSecret(){
+      const pool = genAll(state.D, state.rule==='unique');
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+
+    function log(msg){
+      const time = new Date().toLocaleTimeString();
+      const line = `[${time}] ${msg}`;
+      logEl.textContent = line + "\n" + logEl.textContent;
+    }
+
+    function setStatus(txt){ statusEl.textContent = txt; }
+    function setTries(n){ state.tries=n; triesEl.textContent = n; }
+    function setCands(n){ candsEl.textContent = (state.mode==='ai') ? n : '—'; }
+
+    function render(){
+      if(state.mode==='play') renderPlay(); else renderAI();
+      setCands(state.candidates?.length || '—');
+    }
+
+    function renderPlay(){
+      playArea.innerHTML = `
+        <div class="toolbar" style="margin-bottom:10px">
+          <input id="guessInput" type="text" inputmode="numeric" pattern="\\d*" maxlength="${state.D}" placeholder="ใส่เดา ${state.D} หลัก (ห้ามใช้เลข 0)" />
+          <button id="guessBtn" class="success">เดา</button>
+          <button id="revealBtn" class="warn">เฉลย</button>
+        </div>
+      `;
+      el('guessBtn').onclick = onGuessPlay;
+      el('revealBtn').onclick = ()=>{
+        if(state.secret){
+          log(`เฉลยรหัส: ${state.secret}`);
+          setStatus(`เฉลยแล้ว: ${state.secret}`);
+          state.solved = true;
+          render();
+        }
+      }
+      const input = el('guessInput');
+      input.addEventListener('keyup', e=>{ if(e.key==='Enter') el('guessBtn').click(); });
+      input.focus();
+    }
+
+    function onGuessPlay(){
+      const val = el('guessInput').value.trim();
+      if(!/^\d+$/.test(val) || val.length!==state.D) {
+        alert(`กรุณาใส่ตัวเลข ${state.D} หลัก`); return;
+      }
+      if(val.includes('0')){ alert('ห้ามใช้เลข 0'); return; }
+      if(state.rule==='unique' && new Set(val).size!==val.length){
+        alert('กติกานี้ห้ามมีเลขซ้ำ'); return;
+      }
+      if(state.solved){ alert('เริ่มเกมใหม่เพื่อเล่นอีกครั้ง'); return; }
+      setTries(state.tries+1);
+      const {bulls,cows} = score(state.secret, val);
+      log(`คุณเดา ${val} → Bulls=${bulls}, Cows=${cows}`);
+      if(bulls===state.D){ setStatus('ถูกต้อง! 🎉'); state.solved=true; }
+      else setStatus(`ยังไม่ถูก (B=${bulls}, C=${cows})`);
+      el('guessInput').value='';
+    }
+
+    function renderAI(){
+      playArea.innerHTML = `
+        <div class="grid" style="margin-bottom:10px">
+          <div>
+            <label>เดาล่าสุดของ AI</label>
+            <div class="big" id="aiGuess">${state.lastGuess || '—'}</div>
+          </div>
+          <div>
+            <label>Bulls</label>
+            <input id="bIn" type="number" min="0" max="${state.D}" value="0">
+          </div>
+          <div>
+            <label>Cows</label>
+            <input id="cIn" type="number" min="0" max="${state.D}" value="0">
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="aiStart" class="primary">ให้ AI เริ่มเดา</button>
+          <button id="aiNext" class="success">กรองตัวเลือกตามผล (ถัดไป)</button>
+          <button id="aiSolved" class="warn">เฉลยว่าเดาถูกแล้ว</button>
+          <button id="aiReset" class="ghost">ล้างผลรอบล่าสุด</button>
+        </div>
+      `;
+      el('aiStart').onclick = ()=>{
+        state.candidates = genAll(state.D, state.rule==='unique');
+        state.lastGuess = pickNextGuess();
+        setTries(1);
+        setStatus('AI กำลังเดา…');
+        log(`AI เดา: ${state.lastGuess}`);
+        render();
+      }
+      el('aiNext').onclick = ()=>{
+        const b = Number(el('bIn').value||0), c = Number(el('cIn').value||0);
+        if(isNaN(b)||isNaN(c) || b<0 || c<0 || b>state.D || c>state.D || b+c>state.D){
+          alert('กรุณาใส่ค่า Bulls/Cows ให้ถูกต้อง'); return;
+        }
+        if(!state.lastGuess){ alert('กดเริ่มเดาก่อน'); return; }
+        state.candidates = state.candidates.filter(s=>{
+          const sc = score(s, state.lastGuess);
+          return sc.bulls===b && sc.cows===c;
+        });
+        setCands(state.candidates.length);
+        if(b===state.D){ setStatus('AI เดาถูกแล้ว 🎉'); log('🎉 AI เดาถูก!'); state.lastGuess=null; return; }
+        if(state.candidates.length===0){ setStatus('ไม่มีตัวเลือกที่เป็นไปได้ — ตรวจผล B/C อีกครั้ง'); log('⚠️ Candidates หมด'); return; }
+        state.lastGuess = pickNextGuess();
+        setTries(state.tries+1);
+        setStatus('AI เดาต่อ…');
+        log(`AI เดา: ${state.lastGuess} (เหลือได้ ${state.candidates.length} ตัว)`);
+        render();
+      };
+      el('aiSolved').onclick = ()=>{ setStatus('จบเกม: เดาถูกแล้ว 🎉'); log('ผู้ใช้ยืนยันว่าเดาถูกแล้ว'); state.lastGuess=null; };
+      el('aiReset').onclick = ()=>{ el('bIn').value=0; el('cIn').value=0; };
+      setCands(state.candidates?.length || '—');
+    }
+
+    function pickNextGuess(){
+      return state.candidates[0];
+    }
+
+    function newGame(){
+      state.mode = modeSel.value;
+      state.rule = ruleSel.value;
+      state.D = Number(digitsSel.value);
+      state.solved = false;
+      setTries(0);
+      logEl.textContent = '';
+      if(state.mode==='play'){
+        state.secret = randSecret();
+        setStatus('เริ่มเกมแล้ว ลองเดาได้เลย!');
+      } else {
+        state.candidates = [];
+        state.lastGuess = null;
+        setStatus('โหมด AI: กดเริ่มเพื่อให้ AI เดา');
+      }
+      render();
+    }
+
+    el('newGame').onclick = newGame;
+    modeSel.onchange = newGame;
+    ruleSel.onchange = newGame;
+    digitsSel.onchange = newGame;
+
+    newGame();
+  </script>
+</body>
+</html>
